@@ -1,0 +1,80 @@
+import csv
+
+# Hardcoded stock prices dictionary
+STOCK_PRICES = {
+    "AAPL": 180,
+    "TSLA": 250,
+    "GOOGL": 140,
+    "MSFT": 310
+}
+
+def get_portfolio():
+    portfolio = {}
+    print("Enter stock symbol and quantity (e.g., AAPL 10). Type 'done' to finish.")
+    while True:
+        user_input = input("Stock and quantity: ").strip()
+        if user_input.lower() == "done":
+            break
+
+        parts = user_input.split()
+        if len(parts) != 2:
+            print("Invalid format. Use: SYMBOL quantity (e.g., AAPL 10)")
+            continue
+
+        symbol, qty_str = parts[0].upper(), parts[1]
+
+        if symbol not in STOCK_PRICES:
+            print(f"Symbol {symbol} not in price list. Available: {list(STOCK_PRICES.keys())}")
+            continue
+
+        if not qty_str.isdigit():
+            print("Quantity must be a positive integer.")
+            continue
+
+        quantity = int(qty_str)
+        portfolio[symbol] = portfolio.get(symbol, 0) + quantity
+
+    return portfolio
+
+def calculate_total_investment(portfolio):
+    total = 0
+    for symbol, qty in portfolio.items():
+        price = STOCK_PRICES[symbol]
+        total += price * qty
+    return total
+
+def save_to_csv(portfolio, total, filename="portfolio.csv"):
+    with open(filename, mode="w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["Symbol", "Quantity", "Price", "Value"])
+        for symbol, qty in portfolio.items():
+            price = STOCK_PRICES[symbol]
+            value = price * qty
+            writer.writerow([symbol, qty, price, value])
+        writer.writerow([])
+        writer.writerow(["Total Investment", "", "", total])
+    print(f"Portfolio saved to {filename}")
+
+def main():
+    print("=== Simple Stock Portfolio Tracker ===")
+    portfolio = get_portfolio()
+
+    if not portfolio:
+        print("No stocks entered.")
+        return
+
+    total = calculate_total_investment(portfolio)
+    print("\nYour portfolio:")
+    for symbol, qty in portfolio.items():
+        price = STOCK_PRICES[symbol]
+        value = price * qty
+        print(f"{symbol}: {qty} shares × {price} = {value}")
+
+    print(f"\nTotal investment value: {total}")
+
+    save_choice = input("Save result to CSV file? (y/n): ").strip().lower()
+    if save_choice == "y":
+        save_to_csv(portfolio, total)
+
+if __name__ == "__main__":
+    main()
